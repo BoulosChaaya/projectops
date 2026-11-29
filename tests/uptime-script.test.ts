@@ -83,10 +83,10 @@ test('The origin must be a valid https URL, and only the origin is used', async 
   assert.deepEqual(fake.calls, ['/health/live', '/health/ready', '/projectops/login']);
 });
 
-test('The uptime workflow runs the check every 15 minutes, read-only, with pinned Actions', () => {
+test('The uptime workflow runs only by hand while nothing is hosted, read-only, with pinned Actions', () => {
   const workflow = readFileSync('.github/workflows/uptime.yml', 'utf8');
-  assert.match(workflow, /- cron: '7,22,37,52 \* \* \* \*'/);
-  assert.match(workflow, /workflow_dispatch:/, 'can also be run by hand');
+  assert.doesNotMatch(workflow, /^\s*schedule:/m, 'no active schedule: every run would fail with no deployment');
+  assert.match(workflow, /^on:\n {2}workflow_dispatch:/m, 'run by hand');
   assert.match(workflow, /permissions:\n {2}contents: read\n\n/, 'read-only token');
   assert.doesNotMatch(workflow, /secrets\./, 'needs no secret');
   assert.match(workflow, /PROJECTOPS_ORIGIN: \$\{\{ vars\.PROJECTOPS_ORIGIN \}\}/);
