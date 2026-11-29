@@ -65,3 +65,12 @@ test('Every GitHub Action is pinned to a full commit, and Dependabot keeps npm a
   const dependabot = readFileSync('.github/dependabot.yml', 'utf8');
   assert.match(dependabot, /package-ecosystem: npm/); assert.match(dependabot, /package-ecosystem: github-actions/);
 });
+
+test('Every workflow job runs on a pinned Ubuntu image, never ubuntu-latest', () => {
+  for (const file of ['ci.yml', 'uptime.yml', 'deployed-smoke.yml']) {
+    const workflow = readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
+    const runners = [...workflow.matchAll(/runs-on: (\S+)/g)].map((m) => m[1]);
+    assert.ok(runners.length > 0, file);
+    for (const runner of runners) assert.equal(runner, 'ubuntu-24.04', file);
+  }
+});

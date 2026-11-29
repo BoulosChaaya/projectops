@@ -20,7 +20,7 @@ concurrency:
 jobs:
   verify:
     name: verify (node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -40,7 +40,9 @@ jobs:
 
   acceptance:
     name: acceptance (postgres + chromium)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the install below needs postgresql-client-16 from the image's own
+    # archive, which Ubuntu 24.04 has and 26.04 (ubuntu-latest since November 2026) does not.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       postgres:
@@ -84,7 +86,7 @@ jobs:
     name: deploy (render)
     needs: [verify, acceptance]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PROJECTOPS_ORIGIN != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     # One production deploy at a time; a newer merge waits instead of cancelling a running deploy.
     concurrency:
