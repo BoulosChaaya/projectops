@@ -16,7 +16,7 @@ test('The Render Blueprint deploys the tested runtime behind CI, with a private 
   assert.deepEqual(value('autoDeployTrigger'), ['off'], 'Render never deploys on its own');
   const deployJob = ci.slice(ci.indexOf('\n  deploy:'));
   assert.match(deployJob, /needs: \[verify, acceptance\]/);
-  assert.match(deployJob, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(deployJob, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' && vars\.PROJECTOPS_ORIGIN != ''/, 'skipped while no deployment is configured');
   assert.match(deployJob, /RENDER_DEPLOY_HOOK_URL: \$\{\{ secrets\.RENDER_DEPLOY_HOOK_URL \}\}/);
   assert.match(deployJob, /run: node scripts\/projectops-deploy\.mjs/);
   assert.match(blueprint, /key: NODE_VERSION\n\s+value: 24\.19\.0\n/);

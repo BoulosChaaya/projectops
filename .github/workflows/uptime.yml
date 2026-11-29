@@ -8,10 +8,12 @@ name: Uptime
 # GitHub may start scheduled runs some minutes late, and it pauses schedules in a repository with
 # no commits for 60 days (it emails before it does). Needs the repository variable
 # PROJECTOPS_ORIGIN; reads nothing secret and writes nothing.
+#
+# The schedule is off: the Render deployment was taken down (November 2026), so every scheduled
+# run would fail and email the owner. To restore it with the deployment, add back:
+#   schedule:
+#     - cron: '7,22,37,52 * * * *'   # off the hour and half hour, when GitHub's scheduler is busiest
 on:
-  schedule:
-    # Off the hour and half hour, when GitHub's scheduler is busiest.
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:

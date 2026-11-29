@@ -78,10 +78,12 @@ jobs:
   # Production deploy: only for a push to main (a merged pull request), only after both jobs
   # above pass. Render's own auto-deploy is off, so this job is the one place a deploy starts,
   # and it fails unless the live service ends up running this exact commit.
+  # Skipped while the PROJECTOPS_ORIGIN repository variable is unset, which is the case since the
+  # Render deployment was taken down; setting it again (with the deploy hook secret) restores deploys.
   deploy:
     name: deploy (render)
     needs: [verify, acceptance]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PROJECTOPS_ORIGIN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # One production deploy at a time; a newer merge waits instead of cancelling a running deploy.
